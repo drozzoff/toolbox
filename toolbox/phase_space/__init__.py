@@ -6,4 +6,5 @@ from toolbox.phase_space.exceptions import (
 	SeparatrixSearchError,
 	NoStableParticleError,
 	NoUnstableParticleError,
+	SeparatrixConvergenceError
 )

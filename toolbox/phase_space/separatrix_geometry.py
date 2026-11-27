@@ -9,7 +9,8 @@ from toolbox.phase_space.exceptions import (
 	NoStableParticleError, 
 	NoUnstableParticleError,
 	SeparatrixSearchError,
-	SeptumCrossingError
+	SeptumCrossingError,
+	SeparatrixConvergenceError
 )
 
 
@@ -188,6 +189,12 @@ def get_separatrix_properties(
 			f"`test_range` provided is bad."
 			f"Caught {e} during the tracking."
 			) from e
+	except SeparatrixConvergenceError as e:
+		raise SeparatrixSearchError(
+			f"No separatrix found within {max_iterations} with precision "
+			f"{precision}. Caught {e} during the search."
+			) from e
+
 
 	stable_particle, unstable_particle = particles
 

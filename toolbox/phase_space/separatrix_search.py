@@ -1,7 +1,11 @@
 import numpy as np
 from tqdm.auto import tqdm
 import xtrack as xt
-from toolbox.phase_space.exceptions import NoStableParticleError, NoUnstableParticleError
+from toolbox.phase_space.exceptions import (
+	NoStableParticleError, 
+	NoUnstableParticleError,
+	SeparatrixConvergenceError
+)
 
 
 def stable_particle_id_by_jx_diff(
@@ -221,6 +225,19 @@ def get_stable_limit(
 	range_high = test_range[1]
 	initial_width = range_high - range_low
 
+	if initial_width <= 0:
+		raise ValueError(
+			"Provided test range is incorrect. "
+			"The second element in the list should be larger "
+			"that the first one."
+		)
+
+	if initial_width <= precision:
+		raise ValueError(
+			f"Initial test_range width ({initial_width}) must be greater"
+			f"than precision ({precision})."
+		)
+
 	with_progress = verbose >= 1
 	if with_progress:
 		log_span = np.log(initial_width / precision)
@@ -352,10 +369,17 @@ def get_stable_limit(
 			update_progress(range_high - range_low)
 
 		iter_id += 1
-	
+
 	if with_progress:
 		progress.close()
-		
+
+	final_width = range_high - range_low
+	if final_width > precision:
+		raise SeparatrixConvergenceError(
+			f"Search stopped after {iter_id} iterations with bracket width "
+			f"{final_width:.3g}; requested precision was {precision:.3g}"
+		)
+
 	return [range_low, range_high], None
 
 def get_stable_and_unstable_particle(
