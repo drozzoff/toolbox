@@ -449,7 +449,13 @@ def get_stable_and_unstable_particle(
 	)
 
 	beam_creation_opt = {}
-	if ion is not None:
+	if ion is None:
+		stable_particle = tmp.filter(np.array([False, True]))
+		unstable_particle = tmp.filter(np.array([True, False]))
+
+		return (stable_particle, unstable_particle), iteration_data
+
+	else:
 		beam_creation_opt['mass_ratio'] = ion.mass0 / line.particle_ref.mass0
 		beam_creation_opt['charge_ratio'] = ion.q0 / line.particle_ref.q0
 		beam_creation_opt['y'] = ion.y
@@ -457,22 +463,22 @@ def get_stable_and_unstable_particle(
 		beam_creation_opt['delta'] = ion.delta
 		beam_creation_opt['zeta'] = ion.zeta
 
-	stable_particle = xt.Particles(
-		mass0 = line.particle_ref.mass0, 
-		q0 = line.particle_ref.q0,
-		gamma0 = line.particle_ref.gamma0,
-		x = tmp.x[1],
-		px = tmp.px[1],
-		**beam_creation_opt
-	)
+		stable_particle = xt.Particles(
+			mass0 = line.particle_ref.mass0, 
+			q0 = line.particle_ref.q0,
+			gamma0 = line.particle_ref.gamma0,
+			x = tmp.x[1],
+			px = tmp.px[1],
+			**beam_creation_opt
+		)
 
-	unstable_particle = xt.Particles(
-		mass0 = line.particle_ref.mass0,
-		q0 = line.particle_ref.q0,
-		gamma0 = line.particle_ref.gamma0,
-		x = tmp.x[0],
-		px = tmp.px[0],
-		**beam_creation_opt
-	)
+		unstable_particle = xt.Particles(
+			mass0 = line.particle_ref.mass0,
+			q0 = line.particle_ref.q0,
+			gamma0 = line.particle_ref.gamma0,
+			x = tmp.x[0],
+			px = tmp.px[0],
+			**beam_creation_opt
+		)
 
-	return (stable_particle, unstable_particle), iteration_data
+		return (stable_particle, unstable_particle), iteration_data

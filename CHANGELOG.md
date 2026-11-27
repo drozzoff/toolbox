@@ -6,6 +6,7 @@
 
 - An issue in `get_separatrix_properties()` that was generating division by zero warnings
 - Progress bar `get_separatrix_properties()` not working when running from terminal
+- An issue in `get_stable_and_unstable_particle()` where vertical and longitudinalcoordinates were 0 when `ion = None`.
 
 ## [0.1.7] - 17-11-2026
 
