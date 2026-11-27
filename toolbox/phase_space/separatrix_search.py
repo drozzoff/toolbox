@@ -6,6 +6,7 @@ from toolbox.phase_space.exceptions import (
 	NoUnstableParticleError,
 	SeparatrixConvergenceError
 )
+from toolbox.phase_space._separatrix_plots import plot_trajectories
 
 
 def stable_particle_id_by_jx_diff(
@@ -75,23 +76,7 @@ def stable_particle_id_by_jx_diff(
 	
 	particle_id_stable = np.argmax(jx_diff)
 	if verbose > 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-			
-		with sns.axes_style("whitegrid"):
-			for i in range(n_particles):
-				sns.scatterplot(
-					x = x_norms[i],
-					y = px_norms[i],
-					color = "red", 
-					alpha = 0.6, 
-					s = 5,
-				)
-
-			plt.xlabel("X")
-			plt.ylabel("PX")
-
-			plt.show()
+		plot_trajectories(x_norms, px_norms)
 	
 	return np.arange(n_particles) >= particle_id_stable, jx_diff
 
@@ -111,39 +96,18 @@ def stable_particle_id_by_loss(
 	)
 
 	if verbose > 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-
 		if twiss is None:
 			twiss = line.twiss4d()
-
-		n_particles = particles._capacity
 
 		rec = line.record_last_track
 		rec_alive = rec.data.filter(rec.data.state == 1)
 
 		nc = twiss.get_normalized_coordinates(rec_alive)
 
-		particle_ids = np.asarray(nc.particle_id)
-
 		x_norm = np.asarray(nc.x_norm)
 		px_norm = np.asarray(nc.px_norm)
 
-		with sns.axes_style("whitegrid"):
-			for i in range(n_particles):
-				mask = particle_ids == i
-				sns.scatterplot(
-					x = x_norm[mask],
-					y = px_norm[mask],
-					color = "red", 
-					alpha = 0.6, 
-					s = 5,
-				)
-
-			plt.xlabel("X")
-			plt.ylabel("PX")
-
-			plt.show()
+		plot_trajectories(x_norm, px_norm)
 	
 	particles.sort(interleave_lost_particles = True)	
 	

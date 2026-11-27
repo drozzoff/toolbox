@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Separated internally the separatrix plotting into a separate file.
+
 ### Fixed
 
 - An issue in `get_separatrix_properties()` that was generating division by zero warnings
