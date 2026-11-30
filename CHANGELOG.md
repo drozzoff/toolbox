@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.7a] - 30-11-2026
+
+### Changed
+
+- Separated internally the separatrix plotting into a separate file.
+
+### Fixed
+
+- An issue in `get_separatrix_properties()` that was generating division by zero warnings
+- Progress bar `get_separatrix_properties()` not working when running from terminal
+- An issue in `get_stable_and_unstable_particle()` where vertical and longitudinalcoordinates were 0 when `ion = None`.
+- An issue when `max_iterations` is hit and the search state is used as a solution. Now raises `SeparatrixConvergenceError`.
+- An issue where snapshots in `track_multigpu()` were saved at too frequently with `checkpoint_every` provided.
+
 ## [0.1.7] - 17-11-2026
 
 ### Changed

@@ -9,7 +9,13 @@ from toolbox.phase_space.exceptions import (
 	NoStableParticleError, 
 	NoUnstableParticleError,
 	SeparatrixSearchError,
-	SeptumCrossingError
+	SeptumCrossingError,
+	SeparatrixConvergenceError
+)
+from toolbox.phase_space._separatrix_plots import (
+	plot_separatrix,
+	plot_ransac_search,
+	plot_separatrix_triangle
 )
 
 
@@ -113,7 +119,7 @@ def get_separatrix_properties(
 	ex_norm
 		Horizontal normalized emittance
 	septum
-		Dict with the names of the entrance and exit apertures. Eg.:
+		Dict with the names of the entrance and (optionally) exit apertures. Eg.:
 		```python
 		{
 			"entrance": 'gs04me1e_en_aper',
@@ -155,8 +161,16 @@ def get_separatrix_properties(
 
 	Returns
 	-------
-	Dictionary containing enclosed area, extraction angle and a spiral step.
-	Also includes bound and unbound trajectories in the phase space.		
+	Dictionary containing separatrix properties in the following form:
+
+	```python
+	{
+		'area': ...,
+		'spiral_step': ...,
+		'angle': ...
+	}
+	```
+		
 	"""
 	if twiss is None:
 		twiss = line.twiss4d()
@@ -180,6 +194,12 @@ def get_separatrix_properties(
 			f"`test_range` provided is bad."
 			f"Caught {e} during the tracking."
 			) from e
+	except SeparatrixConvergenceError as e:
+		raise SeparatrixSearchError(
+			f"No separatrix found within {max_iterations} with precision "
+			f"{precision}. Caught {e} during the search."
+			) from e
+
 
 	stable_particle, unstable_particle = particles
 
@@ -249,40 +269,13 @@ def get_separatrix_properties(
 		raise SeparatrixSearchError("Unstable particle is not extracted but lost in the line")
 
 	if verbose >= 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-
 		x0, px0 = sept_crossing['last_point']
 		x1, px1 = sept_crossing['prelast_point']
 
-		with sns.axes_style("whitegrid"):		
-			sns.scatterplot(
-				x = x_unstable, y = px_unstable,
-				s = 10, color = "tab:red",
-				label = "Unstable track",
-			)
-
-			sns.scatterplot(
-				x = x_stable, y = px_stable,
-				s = 10, color = "black",
-				label = "Stable track",
-			)
-
-			plt.axvline(
-				x = septum_aperture, color = "tab:blue", 
-				label = "Septum", lw = 2.0, 
-				ls = 'dashed'
-			)
-
-			plt.plot(
-				[x0, x1], [px0, px1], '-', 
-			    color = "tab:orange", label = "Septum crossing")
-
-			plt.xlabel("x [m]")
-			plt.ylabel("px [rad]")
-			plt.legend()
-			
-			plt.show()
+		plot_separatrix(
+			x_stable, px_stable, x_unstable, px_unstable, 
+			septum_aperture, x0, px0, x1, px1
+		)
 
 	return {
 		'area': area,
@@ -292,8 +285,12 @@ def get_separatrix_properties(
 
 class ActionSeparatrix(xt.Action):
 	"""
-	An Action that can be used with default `xt.Line.match()` to match the 
-	separatrix properties.
+	An `xt.Action` that can be used with default `xt.Line.match()` to match the 
+	separatrix properties. Exact names of the parameters for the matching
+	
+	- `area`: separatrix area.
+	- `spiral_step`: spiral step
+	- `angle`: extraction angle at the septum.
 
 	"""
 	def __init__(self, 
@@ -312,6 +309,56 @@ class ActionSeparatrix(xt.Action):
 		verbose: int = 0,
 		):
 
+		"""
+		Constructs an xt.Action that runs `get_separatrix_properties()` when called.
+		
+		Parameters
+		----------
+		line
+			Beamline to do the tracking on
+		ex_norm
+			Horizontal normalized emittance
+		septum
+			Dict with the names of the entrance and (optionally) exit apertures. Eg.:
+			```python
+			{
+				"entrance": 'gs04me1e_en_aper',
+				"exit": "gs04me1e_ex_aper"
+			}
+			```
+			**Only `"entrance"` is mandatory.**
+		test_range
+			initial guess for the location of the stable region limit. 
+			Must contain two elements both negative. The number corresponds to the 
+			normalized coordinate divided by a sigma. (`xt.line.build_particles()`))
+		n_particles
+			Number of particles used for the search. Default is 2.
+		num_turns
+			Number of turns to track for the search. Default is 500.
+		ion
+			A particle to use for the tracking. 
+			Default is `None` -> uses reference particle associated with a beamline.
+		precision
+			distance between the stable and unstable track. Same unit as `test_range`
+		shrinkage_strength
+			Defines how the `test_range` is shrinked in iterations.
+			If `int` it leaves certain number of particles on the left and right 
+			of the identified. If `str` is `'max'` no extra steps are added.
+			Default is `'max'`.
+		max_iterations
+			Limit on the number of iterations for the stable area search and for RANSCAC.
+			Default is `2000`.
+		twiss : xt.TwissTable
+			TwissTable for the lattice. If not provided, is evaluated internally.
+		verbose
+			Controls the diagnostic output:
+	
+			- `verbose <= 0`: no output is generated. (**default**)
+			- `verbose == 1`: prints the progress bar 
+			- `verbose == 2`: prints the progress bar and the final separatrix.
+			- `verbose >= 3`: prints the progress bar and the final separatrix and 
+				also intermidiate stages of the separatrix search.
+		"""
 		for name, value in locals().copy().items():
 			if name != "self":
 				setattr(self, name, value)
@@ -458,32 +505,7 @@ def get_separatrix_vertices(
 		lines_properties.append(dict(a = a, b = b))
 
 		if verbose > 2:
-			import matplotlib.pyplot as plt
-			import seaborn as sns
-			data = DataFrame({
-				'x': p[:, 0],
-				'px': p[:, 1],
-				'group': np.where(inliers, "Inliers", "Outliers")
-			})
-			
-			sns.scatterplot(
-				data = data,
-				x = 'x',
-				y = 'px',
-				hue = 'group',
-				palette = {
-					'Inliers': 'tab:red',
-					'Outliers': 'tab:blue'
-				},
-				s = 10,
-				alpha = 1.0
-			)
-			
-			plt.plot(L[:, 0], L[:, 1], '-', linewidth = 1.0, color = "tab:red")
-			
-			plt.xlabel('x')
-			plt.ylabel('p_x')
-			plt.show()
+			plot_ransac_search(p, L, inliers)
 
 		p = p[~inliers]
 
@@ -501,42 +523,6 @@ def get_separatrix_vertices(
 	)))
 
 	if verbose >= 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-
-		with sns.axes_style("darkgrid"):
-
-			sns.scatterplot(
-				x = separatrix['x_unstable'],
-				y = separatrix['px_unstable'],
-				s = 10,
-				color = "tab:red",
-				label = "Unstable particle",
-			)
-			
-			sns.scatterplot(
-				x = separatrix['x_stable'],
-				y = separatrix['px_stable'],
-				s = 10,
-				color = "tab:blue",
-				label = "Stable particle",
-			)
-
-			plt.xlabel("x")
-			plt.ylabel("px")
-
-			plt.show()
-
-		with sns.axes_style("darkgrid"):
-
-			x_range = np.linspace(min(separatrix['x']), max(separatrix['x']))
-			
-			for i in range(3):
-				line = lines_properties[i]['a'] * x_range + lines_properties[i]['b']
-				line_y_range = (line > min(separatrix['px'])) & (line < max(separatrix['px']))
-				
-				plt.plot(x_range[line_y_range], line[line_y_range], '-', color = "tab:orange")
-
-			plt.show()
+		plot_separatrix_triangle(separatrix, lines_properties)
 
 	return DataFrame(dict(x = vertices[:, 0], px = vertices[:, 1]))

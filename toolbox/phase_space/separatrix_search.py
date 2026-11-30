@@ -1,7 +1,12 @@
 import numpy as np
-from tqdm.notebook import tqdm
+from tqdm.auto import tqdm
 import xtrack as xt
-from toolbox.phase_space.exceptions import NoStableParticleError, NoUnstableParticleError
+from toolbox.phase_space.exceptions import (
+	NoStableParticleError, 
+	NoUnstableParticleError,
+	SeparatrixConvergenceError
+)
+from toolbox.phase_space._separatrix_plots import plot_trajectories
 
 
 def stable_particle_id_by_jx_diff(
@@ -71,23 +76,7 @@ def stable_particle_id_by_jx_diff(
 	
 	particle_id_stable = np.argmax(jx_diff)
 	if verbose > 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-			
-		with sns.axes_style("whitegrid"):
-			for i in range(n_particles):
-				sns.scatterplot(
-					x = x_norms[i],
-					y = px_norms[i],
-					color = "red", 
-					alpha = 0.6, 
-					s = 5,
-				)
-
-			plt.xlabel("X")
-			plt.ylabel("PX")
-
-			plt.show()
+		plot_trajectories(x_norms, px_norms)
 	
 	return np.arange(n_particles) >= particle_id_stable, jx_diff
 
@@ -107,34 +96,18 @@ def stable_particle_id_by_loss(
 	)
 
 	if verbose > 2:
-		import matplotlib.pyplot as plt
-		import seaborn as sns
-
 		if twiss is None:
 			twiss = line.twiss4d()
 
-		n_particles = particles._capacity
-
 		rec = line.record_last_track
-		nc = twiss.get_normalized_coordinates(rec.data)
-	
-		x_norms = np.asarray(nc.x_norm).reshape(n_particles, -1)
-		px_norms = np.asarray(nc.px_norm).reshape(n_particles, -1)
+		rec_alive = rec.data.filter(rec.data.state == 1)
 
-		with sns.axes_style("whitegrid"):
-			for i in range(n_particles):
-				sns.scatterplot(
-					x = x_norms[i],
-					y = px_norms[i],
-					color = "red", 
-					alpha = 0.6, 
-					s = 5,
-				)
+		nc = twiss.get_normalized_coordinates(rec_alive)
 
-			plt.xlabel("X")
-			plt.ylabel("PX")
+		x_norm = np.asarray(nc.x_norm)
+		px_norm = np.asarray(nc.px_norm)
 
-			plt.show()
+		plot_trajectories(x_norm, px_norm)
 	
 	particles.sort(interleave_lost_particles = True)	
 	
@@ -215,6 +188,19 @@ def get_stable_limit(
 	range_low = test_range[0]
 	range_high = test_range[1]
 	initial_width = range_high - range_low
+
+	if initial_width <= 0:
+		raise ValueError(
+			"Provided test range is incorrect. "
+			"The second element in the list should be larger "
+			"that the first one."
+		)
+
+	if initial_width <= precision:
+		raise ValueError(
+			f"Initial test_range width ({initial_width}) must be greater"
+			f"than precision ({precision})."
+		)
 
 	with_progress = verbose >= 1
 	if with_progress:
@@ -347,10 +333,17 @@ def get_stable_limit(
 			update_progress(range_high - range_low)
 
 		iter_id += 1
-	
+
 	if with_progress:
 		progress.close()
-		
+
+	final_width = range_high - range_low
+	if final_width > precision:
+		raise SeparatrixConvergenceError(
+			f"Search stopped after {iter_id} iterations with bracket width "
+			f"{final_width:.3g}; requested precision was {precision:.3g}"
+		)
+
 	return [range_low, range_high], None
 
 def get_stable_and_unstable_particle(
@@ -444,7 +437,13 @@ def get_stable_and_unstable_particle(
 	)
 
 	beam_creation_opt = {}
-	if ion is not None:
+	if ion is None:
+		stable_particle = tmp.filter(np.array([False, True]))
+		unstable_particle = tmp.filter(np.array([True, False]))
+
+		return (stable_particle, unstable_particle), iteration_data
+
+	else:
 		beam_creation_opt['mass_ratio'] = ion.mass0 / line.particle_ref.mass0
 		beam_creation_opt['charge_ratio'] = ion.q0 / line.particle_ref.q0
 		beam_creation_opt['y'] = ion.y
@@ -452,22 +451,22 @@ def get_stable_and_unstable_particle(
 		beam_creation_opt['delta'] = ion.delta
 		beam_creation_opt['zeta'] = ion.zeta
 
-	stable_particle = xt.Particles(
-		mass0 = line.particle_ref.mass0, 
-		q0 = line.particle_ref.q0,
-		gamma0 = line.particle_ref.gamma0,
-		x = tmp.x[1],
-		px = tmp.px[1],
-		**beam_creation_opt
-	)
+		stable_particle = xt.Particles(
+			mass0 = line.particle_ref.mass0, 
+			q0 = line.particle_ref.q0,
+			gamma0 = line.particle_ref.gamma0,
+			x = tmp.x[1],
+			px = tmp.px[1],
+			**beam_creation_opt
+		)
 
-	unstable_particle = xt.Particles(
-		mass0 = line.particle_ref.mass0,
-		q0 = line.particle_ref.q0,
-		gamma0 = line.particle_ref.gamma0,
-		x = tmp.x[0],
-		px = tmp.px[0],
-		**beam_creation_opt
-	)
+		unstable_particle = xt.Particles(
+			mass0 = line.particle_ref.mass0,
+			q0 = line.particle_ref.q0,
+			gamma0 = line.particle_ref.gamma0,
+			x = tmp.x[0],
+			px = tmp.px[0],
+			**beam_creation_opt
+		)
 
-	return (stable_particle, unstable_particle), iteration_data
+		return (stable_particle, unstable_particle), iteration_data

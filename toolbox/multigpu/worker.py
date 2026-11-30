@@ -327,19 +327,27 @@ def worker(
 				output.attrs["q0"] = float(beam_chunk.q0)
 				output.attrs["mass0"] = float(beam_chunk.mass0)
 
+			recording_origin = absolute_turn
+
 			for portion_index, num_turns_portion in enumerate(turns_split):
 				monitor = False
 
 				if record_every is not None:
-					monitor = xt.ParticlesMonitor(
-						_context = current_context,
-						particle_id_range = particle_id_range,
-						start_at_turn = absolute_turn,
-						stop_at_turn = absolute_turn + 1,
-						repetition_period = record_every,
-						n_repetitions = (num_turns_portion + record_every - 1) // record_every,
-						auto_to_numpy = False
-						)
+
+					portion_end = absolute_turn + num_turns_portion
+					first_snapshot = absolute_turn + (recording_origin - absolute_turn) % record_every
+					n_repetitions = len(range(first_snapshot, portion_end, record_every))
+
+					if n_repetitions:
+						monitor = xt.ParticlesMonitor(
+							_context = current_context,
+							particle_id_range = particle_id_range,
+							start_at_turn = first_snapshot,
+							stop_at_turn = first_snapshot + 1,
+							repetition_period = record_every,
+							n_repetitions = n_repetitions,
+							auto_to_numpy = False
+							)
 				
 				default_track_kwargs["turn_by_turn_monitor"] = monitor
 
@@ -361,9 +369,9 @@ def worker(
 						monitor, 
 						current_context,
 						portion_index = portion_index,
-						portion_start = absolute_turn,
+						portion_start = first_snapshot,
 						record_every = record_every,
-						num_snapshots = (num_turns_portion + record_every - 1) // record_every
+						num_snapshots = n_repetitions
 					)
 					log_worker(
 						t0, 
