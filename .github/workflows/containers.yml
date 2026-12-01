@@ -1,0 +1,43 @@
+name: Build images
+
+on:
+  push:
+    branches:
+      - master
+
+  workflow_dispatch:
+  
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [amd-opencl, nvidia-cuda]
+    env:
+      BAKE_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: Check if tag exists
+        id: check
+        run: python3 scripts/check_docker_tag.py "$BAKE_TARGET"
+
+      - name: Build and push
+        if: ${{ steps.check.outputs.tag_exists == 'false' }}
+        env:
+          IMAGE_TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          docker buildx bake -f containers/docker-bake.json \
+            --set "$BAKE_TARGET.tags=$IMAGE_TAG" --push "$BAKE_TARGET"

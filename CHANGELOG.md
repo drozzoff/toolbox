@@ -1,5 +1,12 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+
+- Dockerfiles to build AMD-opencl and Nvidia-Cuda images that work with GSI GPU cluster.
+- Automatic check if tags exist on docker hub. If not builds and pushes the images.
+
 ## [0.1.7a] - 30-11-2026
 
 ### Changed
