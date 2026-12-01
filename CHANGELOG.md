@@ -1,6 +1,10 @@
 # Changelog
 
-## [UNRELEASED]
+## [0.1.8a]
+
+- Updated README and documentation
+
+## [0.1.8] - 01-12-2026
 
 ### Added
 

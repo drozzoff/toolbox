@@ -46,6 +46,11 @@ python -m pip install -e .
 ## Documenation
 It is available at [https://drozzoff.github.io/toolbox/](https://drozzoff.github.io/toolbox/).
 
+## Container images for GPU cluster
+
+[![Docker Hub: AMD OpenCL](https://img.shields.io/badge/Docker_Hub-AMD_OpenCL-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=amd-opencl)
+[![Docker Hub: NVIDIA CUDA](https://img.shields.io/badge/Docker_Hub-NVIDIA_CUDA-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=nvidia-cuda)
+
 ## Visualisation
 The `PlotContext` class provides a context manager for plotting the data as a function of `s`.
 Depending on the parameters, it can also add the apertures of the elements and line structure that looks similar to the MAD-X twiss visualisation.
