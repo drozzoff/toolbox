@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+
+- Dockerfile to build an image to `cupy` and AMD support.
+
 ## [0.1.8a] - 01-12-2026
 
 ### Changed

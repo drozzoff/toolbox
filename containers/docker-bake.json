@@ -18,6 +18,17 @@
         "XSUITE_VERSION": "0.68.0",
         "TOOLBOX_VERSION": "v0.1.7a"
       }
+    },
+    "amd-cupy": {
+      "context": ".",
+      "dockerfile": "containers/Dockerfile.amd-cupy",
+      "args": {
+        "BASE_IMAGE": "rocm/dev-ubuntu-24.04:7.0.2-complete",
+        "XSUITE_VERSION": "0.68.0",
+        "TOOLBOX_VERSION": "v0.1.7a",
+        "ROCM_VERSION": "7.0.2",
+        "AMD_CUPY_VERSION": "13.5.1"
+      }
     }
   }
 }

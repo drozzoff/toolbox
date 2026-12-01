@@ -1,0 +1,27 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-pip python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+ARG XSUITE_VERSION
+RUN python3 -m pip install --upgrade pip &&\
+	python3 -m pip install --no-cache-dir xsuite==${XSUITE_VERSION}
+
+ARG TOOLBOX_VERSION
+RUN python3 -m pip install --no-cache-dir \
+    "https://github.com/drozzoff/toolbox/archive/refs/tags/${TOOLBOX_VERSION}.zip" \
+    && python3 -c "import toolbox; print(toolbox.__file__)"
+
+ARG ROCM_VERSION
+ARG AMD_CUPY_VERSION
+RUN python3 -m pip install --no-cache-dir \
+    amd-cupy==${AMD_CUPY_VERSION} --extra-index-url https://pypi.amd.com/rocm-${ROCM_VERSION}/simple
+
+CMD ["bash"]
