@@ -17,16 +17,6 @@ The package collects tools used in simulation and analysis workflows, including:
 
 > This is research software under active development. The API may change between versions.
 
-## Requirements
-
-- Python 3.10 or newer
-- Xsuite
-- NumPy, SciPy, and pandas
-- Matplotlib, Seaborn
-- HDF5 support through `h5py`
-
-Multi-GPU tracking additionally requires an OpenCL-capable environment supported by `xobjects.ContextPyopencl`.
-
 ## Installation
 
 Clone and install the repository:
