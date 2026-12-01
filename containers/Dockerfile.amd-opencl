@@ -1,0 +1,41 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip \
+	python3-venv ocl-icd-libopencl1 clinfo\
+&& rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+ARG XSUITE_VERSION
+RUN python3 -m pip install --upgrade pip &&\
+	python3 -m pip install --no-cache-dir xsuite==${XSUITE_VERSION} pyopencl mako
+
+ARG TOOLBOX_VERSION
+RUN /opt/venv/bin/python -m pip install --no-cache-dir \
+    "https://github.com/drozzoff/toolbox/archive/refs/tags/${TOOLBOX_VERSION}.zip" \
+    && /opt/venv/bin/python -c "import toolbox; print(toolbox.__file__)"
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates gnupg curl libnuma1 libdrm2 \
+&& mkdir -p /etc/apt/keyrings
+
+ARG ROCM_SERIES
+RUN curl -fsSL https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor -o /etc/apt/keyrings/rocm.gpg
+RUN echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/${ROCM_SERIES} noble main" \
+      > /etc/apt/sources.list.d/rocm.list
+
+RUN printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' > /etc/apt/preferences.d/rocm-pin-600
+
+RUN apt-get update && apt-get install -y --no-install-recommends rocm-opencl-runtime && rm -rf /var/lib/apt/lists/*
+
+RUN rm -rf /etc/OpenCL/vendors && mkdir -p /etc/OpenCL/vendors \
+ && AMDCL_SO="$(find /opt/rocm -maxdepth 4 -type f -name libamdocl64.so | head -n1)" \
+ && echo "${AMDCL_SO:-/opt/rocm/lib/libamdocl64.so}" > /etc/OpenCL/vendors/amdocl64.icd
+
+ENV PATH=/opt/venv/bin:/opt/rocm/bin:${PATH}
+ENV LD_LIBRARY_PATH=/opt/rocm/lib:/opt/rocm/lib64
+
+CMD ["bash"]
