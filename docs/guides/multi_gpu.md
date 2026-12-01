@@ -95,9 +95,9 @@ set -euo pipefail
 
 singularity exec xsuite_image.sif python3 tracking.py
 ```
-The script that does the tracking is `"tracking.py"`. A proper image (`.sif`) with all dependencies has to be used. There are prebuilt images with all necessary dependencies and `xsuite` and `toolbox` pre-installed at [drozzoff/xsuite](https://hub.docker.com/r/drozzoff/xsuite).
+The script that does the tracking is `"tracking.py"`. A proper image (`.sif`) with all dependencies has to be used. There are prebuilt images with all necessary dependencies and `xsuite` and `toolbox` pre-installed at [drozzoff/xsuite](https://hub.docker.com/r/drozzoff/xsuite-toolbox).
 
-Pull the latest image with:
+Pull the image with:
 ```bash
-docker pull drozzoff/xsuite:latest-gsihpc
+docker pull drozzoff/xsuite-toolbox:$(requested_tag)
 ```
