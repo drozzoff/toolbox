@@ -36,4 +36,8 @@ jobs:
 
       - name: Build and push
         if: ${{ steps.check.outputs.tag_exists == 'false' }}
-        run: docker buildx bake -f containers/docker-bake.json --push "$BAKE_TARGET"
+        env:
+          IMAGE_TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          docker buildx bake -f containers/docker-bake.json \
+            --set "$BAKE_TARGET.tags=$IMAGE_TAG" --push "$BAKE_TARGET"

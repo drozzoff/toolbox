@@ -8,10 +8,7 @@
         "XSUITE_VERSION": "0.68.0",
         "TOOLBOX_VERSION": "v0.1.7a",
         "ROCM_SERIES": "6.3.4"
-      },
-      "tags": [
-        "drozzoff/xsuite-toolbox:xsuite-0.68.0_tb-v0.1.7a-amd-opencl-r1"
-      ]
+      }
     },
     "nvidia-cuda": {
       "context": ".",
@@ -20,10 +17,7 @@
         "BASE_IMAGE": "nvidia/cuda:13.0.3-devel-ubuntu24.04",
         "XSUITE_VERSION": "0.68.0",
         "TOOLBOX_VERSION": "v0.1.7a"
-      },
-      "tags": [
-        "drozzoff/xsuite-toolbox:xsuite-0.68.0_tb-v0.1.7a-nvidia-cuda-r1"
-      ]
+      }
     }
   }
 }
