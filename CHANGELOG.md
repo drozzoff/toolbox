@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.8a]
+## [0.1.8a] - 01-12-2026
 
 - Updated README and documentation
 
