@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [amd-opencl, nvidia-cuda, amd-cupy]
+        target: [amd-pyopencl, nvidia-cupy, amd-cupy]
     env:
       BAKE_TARGET: ${{ matrix.target }}
     steps:

@@ -11,8 +11,8 @@ with open("containers/docker-bake.json", encoding = "utf-8") as file:
 
 args = config["target"][target]["args"]
 revision = {
-	"amd-opencl": 1, 
-	"nvidia-cuda": 1,
+	"amd-pyopencl": 1, 
+	"nvidia-cupy": 1,
 	"amd-cupy": 1
 	}[target]
 tag = (
