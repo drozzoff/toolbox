@@ -1,8 +1,8 @@
 {
   "target": {
-    "amd-opencl": {
+    "amd-pyopencl": {
       "context": ".",
-      "dockerfile": "containers/Dockerfile.amd-opencl",
+      "dockerfile": "containers/Dockerfile.amd-pyopencl",
       "args": {
         "BASE_IMAGE": "ubuntu:24.04",
         "XSUITE_VERSION": "0.68.0",
@@ -10,13 +10,24 @@
         "ROCM_SERIES": "6.3.4"
       }
     },
-    "nvidia-cuda": {
+    "nvidia-cupy": {
       "context": ".",
-      "dockerfile": "containers/Dockerfile.nvidia-cuda",
+      "dockerfile": "containers/Dockerfile.nvidia-cupy",
       "args": {
         "BASE_IMAGE": "nvidia/cuda:13.0.3-devel-ubuntu24.04",
         "XSUITE_VERSION": "0.68.0",
         "TOOLBOX_VERSION": "v0.1.7a"
+      }
+    },
+    "amd-cupy": {
+      "context": ".",
+      "dockerfile": "containers/Dockerfile.amd-cupy",
+      "args": {
+        "BASE_IMAGE": "rocm/dev-ubuntu-24.04:7.0.2-complete",
+        "XSUITE_VERSION": "0.68.0",
+        "TOOLBOX_VERSION": "v0.1.7a",
+        "ROCM_VERSION": "7.0.2",
+        "AMD_CUPY_VERSION": "13.5.1"
       }
     }
   }

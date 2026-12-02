@@ -38,8 +38,10 @@ It is available at [https://drozzoff.github.io/toolbox/](https://drozzoff.github
 
 ## Container images for GPU cluster
 
-[![Docker Hub: AMD OpenCL](https://img.shields.io/badge/Docker_Hub-AMD_OpenCL-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=amd-opencl)
-[![Docker Hub: NVIDIA CUDA](https://img.shields.io/badge/Docker_Hub-NVIDIA_CUDA-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=nvidia-cuda)
+[![Docker Hub: AMD PyOpenCL](https://img.shields.io/badge/Docker_Hub-AMD_PyOpenCL-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=amd-pyopencl)
+[![Docker Hub: NVIDIA Cupy](https://img.shields.io/badge/Docker_Hub-NVIDIA_CuPy-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=nvidia-cupy)
+[![Docker Hub: AMD Cupy](https://img.shields.io/badge/Docker_Hub-AMD_CuPy-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/drozzoff/xsuite-toolbox/tags?name=amd-cupy)
+
 
 ## Visualisation
 The `PlotContext` class provides a context manager for plotting the data as a function of `s`.

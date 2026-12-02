@@ -10,7 +10,11 @@ with open("containers/docker-bake.json", encoding = "utf-8") as file:
     config = json.load(file)
 
 args = config["target"][target]["args"]
-revision = {"amd-opencl": 1, "nvidia-cuda": 1}[target]
+revision = {
+	"amd-pyopencl": 1, 
+	"nvidia-cupy": 1,
+	"amd-cupy": 1
+	}[target]
 tag = (
     f"drozzoff/xsuite-toolbox:xsuite-{args['XSUITE_VERSION']}"
     f"_tb-{args['TOOLBOX_VERSION']}-{target}-r{revision}"
