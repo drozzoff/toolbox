@@ -40,7 +40,7 @@ def track_multigpu(
 	line_constructor: Callable[[], xt.Line], 
 	num_turns: int,
 	num_gpus: int,
-	backend: str = "opencl",
+	backend: str = "pyopencl",
 	verbose: int = 1,
 	record_every: int | None = None,
 	checkpoint_every: int | None = None,
@@ -49,24 +49,25 @@ def track_multigpu(
 	checkpoints_directory: str | Path | None = None
 	) -> xt.Particles:
 	"""
-	Runs tracking on multiple GPUs. By default the workers use `xo.ContextPyopencl`
-	context to do the tracking.
+	Runs tracking on multiple GPUs. Uses `"PyOpenCL"` or `"CuPy"` backends, both are
+	supported by `xsuite`.
 
 	Parameters
 	----------
 	particles
 	    `Particles` object to track
 	line_constructor
-	    A function that constructs `xt.Line` object that is going to be used to do the tracking.
-	    It needs to be a function since the workers will expand the latice on each context separately.
+		A function that constructs `xt.Line` object that is going to be used to do the tracking.
+		It needs to be a function since the workers will expand the latice on each context separately.
 	num_turns
-	    Number of turns to do the tracking for.
+		Number of turns to do the tracking for.
 	num_gpus
 	    Number of GPUs to use for the tracking.
 	backend
 		Which backend to use. Can be either 
-		- `"opencl"`: for general case of Nvidia/AMD GPUs
-		- `"cuda"`: for Nvidia GPUs specifically.
+		- `"pyopencl"`: for PyOpenCL
+		- `"cupy"`: for CuPy.
+		Both work for Nvidia and AMD. 
 	verbose
 	    Controls the output level.  
 	    **0** - no output  
@@ -107,22 +108,22 @@ def track_multigpu(
 
 	t0 = time.time()
 
-	if backend == "opencl":
+	if backend == "pyopencl":
 		try:
 			import pyopencl
 		except ImportError as error:
 			raise RuntimeError(
-				"OpenCL backend requested, but PyOpenCL is not installed in the"
+				"PyOpenCL backend requested, but it is not installed in the"
 				"current environment"
 			) from error
 		
 		devices = xo.ContextPyopencl.get_devices()
-	elif backend == "cuda":
+	elif backend == "cupy":
 		try:
 			import cupy as cp
 		except ImportError as error:
 			raise RuntimeError(
-				"CUDA backend requested, but CuPy is not installed in the"
+				"CuPy backend requested, but it is not installed in the"
 				"current environment"
 			) from error
 		

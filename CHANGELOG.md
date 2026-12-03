@@ -1,5 +1,13 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Changed
+
+- Version of xsuite used in images to `0.69.4`.
+- Small changes in amd-cupy image.
+- Renamed the backend names in `multigpu()`: `opencl` -> `pyopencl` and `cuda` -> `cupy`.
+
 ## [0.1.8b] - 02-12-2026
 
 ### Added
