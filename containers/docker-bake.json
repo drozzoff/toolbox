@@ -23,10 +23,10 @@
       "context": ".",
       "dockerfile": "containers/Dockerfile.amd-cupy",
       "args": {
-        "BASE_IMAGE": "rocm/dev-ubuntu-24.04:7.0.2-complete",
+        "BASE_IMAGE": "rocm/dev-ubuntu-24.04:10.2.0-full",
         "XSUITE_VERSION": "0.69.4",
         "TOOLBOX_VERSION": "v0.1.7a",
-        "ROCM_VERSION": "7.0.2",
+        "ROCM_VERSION": "10.0.0",
         "AMD_CUPY_VERSION": "13.5.1"
       }
     }
