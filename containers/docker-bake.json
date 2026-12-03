@@ -27,7 +27,7 @@
         "XSUITE_VERSION": "0.69.4",
         "TOOLBOX_VERSION": "v0.1.7a",
         "ROCM_VERSION": "10.0.0",
-        "AMD_CUPY_VERSION": "13.5.1"
+        "AMD_CUPY_VERSION": "14.1.1"
       }
     }
   }
