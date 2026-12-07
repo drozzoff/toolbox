@@ -24,7 +24,7 @@ OPTIONAL_DEPENDENCIES = {
 
 setup(
 	name = "toolbox",
-	version = "0.1.8b",
+	version = "0.1.8d",
 	description = "Some functionality aimed to be used with xsuite",
 	author = "Andrii Pastushenko",
 	url = "https://github.com/drozzoff/toolbox",
