@@ -137,10 +137,10 @@ def split_turns(
 	return portions
 
 def create_context(backend, device):
-	if backend == "opencl":
+	if backend == "pyopencl":
 		return xo.ContextPyopencl(device = device)
 
-	if backend == "cuda":
+	if backend == "cupy":
 		return xo.ContextCupy(device = device)
 
 	raise ValueError(f"Unknown GPU backend {backend}")
@@ -150,7 +150,7 @@ def worker(
 	device: str | int,
 	num_turns: int,
 	folder: str,
-	backend: str = "opencl",
+	backend: str = "pyopencl",
 	verbose: int = 0,
 	record_every: int | None = None,
 	checkpoint_every: int | None = None,
@@ -181,8 +181,9 @@ def worker(
 		created folder provided by `track_multigpu()` automatically.
 	backend
 		Which backend to use. Can be either 
-		- `"opencl"`: for general case of Nvidia/AMD GPUs
-		- `"cuda"`: for Nvidia GPUs specifically.
+		- `"pyopencl"`: for PyOpenCL
+		- `"cupy"`: for CuPy.
+		Both work for Nvidia and AMD. 
 	verbose
 		If `varbose > 1` prints the output from the worker
 	record_every
@@ -251,13 +252,13 @@ def worker(
 	turns_budget = None
 
 	if record_every:
-		if monitor_budget is None and backend == "opencl":
+		if monitor_budget is None and backend == "pyopencl":
 			monitor_budget = min(
 				int(0.20 * current_context.device.global_mem_size),
 				int(0.80 * current_context.device.max_mem_alloc_size)
 			)
 		
-		if monitor_budget is None and backend == "cuda":
+		if monitor_budget is None and backend == "cupy":
 			cp = current_context.nplike_lib
 			free_mem, total_mem = cp.cuda.runtime.memGetInfo()
 

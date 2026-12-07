@@ -1,4 +1,4 @@
-The tracking on a setup with multiple GPUs can be done with `toolbox.track_multigpu()`. This function divides an `xtrack.Particles` object between the available OpenCL GPU devices. Each worker constructs its own line and tracking context.
+The tracking on a setup with multiple GPUs can be done with `toolbox.track_multigpu()`. This function divides an `xtrack.Particles` object between the available GPU devices. Each worker constructs its own line and tracking context.
 
 ## Example usage
 
