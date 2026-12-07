@@ -1,12 +1,16 @@
 # Changelog
 
-## [UNRELEASED]
+## [0.1.9] - 07-12-2026
 
 ### Changed
 
 - Version of xsuite used in images to `0.69.4`.
 - Small changes in amd-cupy image.
 - Renamed the backend names in `multigpu()`: `opencl` -> `pyopencl` and `cuda` -> `cupy`.
+
+### Fixed
+
+- Versions of ROCM and `amd-cupy` not working with gfx908 on a cluster.
 
 ## [0.1.8b] - 02-12-2026
 
