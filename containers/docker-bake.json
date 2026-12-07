@@ -6,7 +6,7 @@
       "args": {
         "BASE_IMAGE": "ubuntu:24.04",
         "XSUITE_VERSION": "0.69.4",
-        "TOOLBOX_VERSION": "v0.1.8d",
+        "TOOLBOX_VERSION": "v0.1.9",
         "ROCM_SERIES": "6.3.4"
       }
     },
@@ -16,7 +16,7 @@
       "args": {
         "BASE_IMAGE": "nvidia/cuda:13.0.3-devel-ubuntu24.04",
         "XSUITE_VERSION": "0.69.4",
-        "TOOLBOX_VERSION": "v0.1.8d"
+        "TOOLBOX_VERSION": "v0.1.9"
       }
     },
     "amd-cupy": {
@@ -25,7 +25,7 @@
       "args": {
         "BASE_IMAGE": "rocm/dev-ubuntu-24.04:10.2.0-full",
         "XSUITE_VERSION": "0.69.4",
-        "TOOLBOX_VERSION": "v0.1.8d",
+        "TOOLBOX_VERSION": "v0.1.9",
         "ROCM_VERSION": "10.0.0",
         "AMD_CUPY_VERSION": "14.1.1"
       }
