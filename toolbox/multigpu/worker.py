@@ -180,13 +180,13 @@ def worker(
 	folder
 		Name of the folder to read/write the particles' data. Typically is temporarily
 		created folder provided by `track_multigpu()` automatically.
-	optimize_for_tracking
-		If `True` invokes `optimize_for_tracking()` on the line after the tracker is built.
 	backend
 		Which backend to use. Can be either 
 		- `"pyopencl"`: for PyOpenCL
 		- `"cupy"`: for CuPy.
-		Both work for Nvidia and AMD. 
+		Both work for Nvidia and AMD.
+	optimize_for_tracking
+		If `True` invokes `optimize_for_tracking()` on the line after the tracker is built.
 	verbose
 		If `varbose > 1` prints the output from the worker
 	record_every
