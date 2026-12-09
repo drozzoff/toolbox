@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+
+- `optimize_for_tracking` flag in `track_multigpu()`. Is invoked in workers after the tracker is built
+
 ## [0.1.9] - 07-12-2026
 
 ### Changed

@@ -41,6 +41,7 @@ def track_multigpu(
 	num_turns: int,
 	num_gpus: int,
 	backend: str = "pyopencl",
+	optimize_for_tracking: bool = False,
 	verbose: int = 1,
 	record_every: int | None = None,
 	checkpoint_every: int | None = None,
@@ -67,7 +68,9 @@ def track_multigpu(
 		Which backend to use. Can be either 
 		- `"pyopencl"`: for PyOpenCL
 		- `"cupy"`: for CuPy.
-		Both work for Nvidia and AMD. 
+		Both work for Nvidia and AMD.
+	optimize_for_tracking
+		If `True` invokes `optimize_for_tracking()` on the line inside the worders. 
 	verbose
 	    Controls the output level.  
 	    **0** - no output  
@@ -186,6 +189,7 @@ def track_multigpu(
 				num_turns, 
 				temp_folder,
 				backend,
+				optimize_for_tracking,
 				verbose,
 				record_every,
 				checkpoint_every,

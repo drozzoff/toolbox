@@ -150,6 +150,7 @@ def worker(
 	device: str | int,
 	num_turns: int,
 	folder: str,
+	optimize_for_tracking: bool = False,
 	backend: str = "pyopencl",
 	verbose: int = 0,
 	record_every: int | None = None,
@@ -179,6 +180,8 @@ def worker(
 	folder
 		Name of the folder to read/write the particles' data. Typically is temporarily
 		created folder provided by `track_multigpu()` automatically.
+	optimize_for_tracking
+		If `True` invokes `optimize_for_tracking()` on the line after the tracker is built.
 	backend
 		Which backend to use. Can be either 
 		- `"pyopencl"`: for PyOpenCL
@@ -218,6 +221,9 @@ def worker(
 	log_worker(t0, device, "Created a line", verbose = verbose)
 
 	line_to_track.build_tracker(_context = current_context)
+
+	if optimize_for_tracking:
+		line_to_track.optimize_for_tracking(verbose = verbose > 1)
 
 	log_worker(t0, device, "Built tracker", verbose = verbose)
 
