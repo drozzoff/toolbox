@@ -4,7 +4,8 @@
 
 ### Added
 
-- `optimize_for_tracking` flag in `track_multigpu()`. Is invoked in workers after the tracker is built
+- `optimize_for_tracking` flag in `track_multigpu()`. Is invoked in workers after the tracker is built.
+- `context_arguments` dict to `track_multigpu()`. Its passed down to the contexts when created by a worker.
 
 ## [0.1.9] - 07-12-2026
 

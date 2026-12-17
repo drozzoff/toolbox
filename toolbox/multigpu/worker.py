@@ -136,12 +136,12 @@ def split_turns(
 
 	return portions
 
-def create_context(backend, device):
+def create_context(backend, device, context_arguments: dict):
 	if backend == "pyopencl":
-		return xo.ContextPyopencl(device = device)
+		return xo.ContextPyopencl(device = device, **context_arguments)
 
 	if backend == "cupy":
-		return xo.ContextCupy(device = device)
+		return xo.ContextCupy(device = device, **context_arguments)
 
 	raise ValueError(f"Unknown GPU backend {backend}")
 
@@ -152,6 +152,7 @@ def worker(
 	folder: str,
 	backend: str = "pyopencl",
 	optimize_for_tracking: bool = False,
+	context_arguments: dict | None = None,
 	verbose: int = 0,
 	record_every: int | None = None,
 	checkpoint_every: int | None = None,
@@ -187,6 +188,8 @@ def worker(
 		Both work for Nvidia and AMD.
 	optimize_for_tracking
 		If `True` invokes `optimize_for_tracking()` on the line after the tracker is built.
+	context_arguments
+		If provided, are passed to the contexts when created.
 	verbose
 		If `varbose > 1` prints the output from the worker
 	record_every
@@ -201,11 +204,10 @@ def worker(
 		allowed to occupy.
 	checkpoints_folder
 		Folder on the user side to store the latest checkpoint of the tracked `Particles`
-		object. Is required when `checkpoint_every` is specified.	
+		object. Is required when `checkpoint_every` is specified.
 	"""
 	t0 = time.time()
 
-	print(verbose)
 	default_track_kwargs = {
 		"time": True,
 		"turn_by_turn_monitor": False,
@@ -213,9 +215,15 @@ def worker(
 	}
 
 	log_worker(t0, device, "Created tracking configureation", verbose = verbose)
-	
-	current_context = create_context(backend, device)
-	log_worker(t0, device, "Created context", verbose = verbose)
+
+	context_kwargs = context_arguments if context_arguments is not None else {}
+	current_context = create_context(backend, device, context_kwargs)
+	log_worker(
+		t0,
+		device,
+		f"Created {backend} context with arguments {context_kwargs}",
+		verbose = verbose
+	)
 
 	line_to_track = build_line()
 	log_worker(t0, device, "Created a line", verbose = verbose)
