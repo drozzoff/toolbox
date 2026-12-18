@@ -6,6 +6,7 @@
 
 - `optimize_for_tracking` flag in `track_multigpu()`. Is invoked in workers after the tracker is built.
 - `context_arguments` dict to `track_multigpu()`. Its passed down to the contexts when created by a worker.
+- Environment variable `CUPY_SKIP_GPU_DISCOVERY`. When set to 1, GPUs count check in track_multigpu() is skipped. 
 
 ## [0.1.9] - 07-12-2026
 

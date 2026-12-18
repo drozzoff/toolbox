@@ -133,7 +133,10 @@ def track_multigpu(
 				"current environment"
 			) from error
 		
-		devices = list(range(cp.cuda.runtime.getDeviceCount()))
+		if os.getenv("CUPY_SKIP_GPU_DISCOVERY", "0") == "1":
+			devices = list(range(num_gpus))
+		else:
+			devices = list(range(cp.cuda.runtime.getDeviceCount()))
 	else:
 		raise ValueError(f"Specified backend {backend} is not supported.")
 	
