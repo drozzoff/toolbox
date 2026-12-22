@@ -233,6 +233,19 @@ def worker(
 	if optimize_for_tracking:
 		line_to_track.optimize_for_tracking(verbose = verbose > 1)
 
+	if verbose > 1:
+		kernel, _ = line_to_track.tracker.get_track_kernel_and_data_for_present_config()
+		raw_kernel = kernel.function
+
+		log_worker(
+			t0,
+			device,
+			f"|KERNEL| "\
+			f"Registers: {raw_kernel.num_regs}; "\
+			f"Local memory: {raw_kernel.local_size_bytes} B/thread; "\
+			f"Shared memory: {raw_kernel.shared_size_bytes} B/block"
+		)
+
 	log_worker(t0, device, "Built tracker", verbose = verbose)
 
 	ctx2np = current_context.nparray_from_context_array
